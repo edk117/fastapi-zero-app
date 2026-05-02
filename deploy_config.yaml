@@ -1,0 +1,55 @@
+# Конфигурация развертывания
+# Поддерживает: Docker, Docker Compose, Kubernetes и облачные платформы
+
+# Настройки приложения
+app:
+  name: fastapi-zero-app
+  version: 1.0.0
+  port: 8000
+  workers: 4
+
+# Настройки Docker
+docker:
+  build_context: .
+  dockerfile: Dockerfile
+  image_name: fastapi-zero-app
+  image_tag: latest
+
+# Настройки Kubernetes (опционально)
+kubernetes:
+  deployment:
+    replicas: 3
+    strategy:
+      type: RollingUpdate
+      max_surge: 1
+      max_unavailable: 0
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  service:
+    type: ClusterIP
+    port: 80
+    target_port: 8000
+
+# Переменные окружения
+environment:
+  production:
+    - name: ENVIRONMENT
+      value: production
+    - name: LOG_LEVEL
+      value: info
+    - name: DATABASE_URL
+      value: postgresql://user:password@db:5432/app
+    - name: REDIS_URL
+      value: redis://redis:6379/0
+
+# Проверка работоспособности
+health_check:
+  path: /health
+  interval: 30
+  timeout: 10
+  retries: 3
